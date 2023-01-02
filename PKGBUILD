@@ -3,20 +3,17 @@
 
 pkgname=albert
 pkgver=0.17.6
-pkgrel=3
+pkgrel=4
 pkgdesc="A sophisticated standalone keyboard launcher"
 arch=('x86_64')
 url="https://github.com/albertlauncher"
 license=('GPL')
 depends=('qt5-charts' 'qt5-graphicaleffects' 'qt5-quickcontrols' 'qt5-svg' 'qt5-x11extras')
-makedepends=('cmake' 'git' 'python' 'qt5-declarative')
-optdepends=('python: Python extension')
+makedepends=('cmake' 'git' 'pybind11' 'qt5-declarative')
 source=("mirrors/albert::git+https://github.com/albertlauncher/albert.git#tag=v${pkgver}"
         "mirrors/plugins::git+https://github.com/albertlauncher/plugins.git"
-        "mirrors/python::git+https://github.com/albertlauncher/python.git"
-        "mirrors/pybind11::git+https://github.com/pybind/pybind11.git")
+        "mirrors/python::git+https://github.com/albertlauncher/python.git")
 sha512sums=('SKIP'
-            'SKIP'
             'SKIP'
             'SKIP')
 
@@ -30,9 +27,8 @@ prepare() {
 
   cd "$srcdir/albert/plugins"
   git submodule init
-  git config submodule.python/pybind11.url "$srcdir/pybind11"
   git config submodule.python/share/modules.url "$srcdir/python"
-  git -c protocol.file.allow=always submodule update python/pybind11 python/share/modules
+  git -c protocol.file.allow=always submodule update python/share/modules
 }
 
 build() {
