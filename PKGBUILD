@@ -3,25 +3,19 @@
 
 pkgname=albert
 pkgver=0.17.6
-pkgrel=2
+pkgrel=3
 pkgdesc="A sophisticated standalone keyboard launcher"
 arch=('x86_64')
 url="https://github.com/albertlauncher"
 license=('GPL')
 depends=('qt5-charts' 'qt5-graphicaleffects' 'qt5-quickcontrols' 'qt5-svg' 'qt5-x11extras')
-makedepends=('cmake' 'git' 'muparser' 'python' 'qt5-declarative' 'virtualbox' 'virtualbox-sdk')
-optdepends=('muparser: Calculator plugin'
-            'python: Python extension'
-            'virtualbox: VirtualBox plugin')
+makedepends=('cmake' 'git' 'python' 'qt5-declarative')
+optdepends=('python: Python extension')
 source=("mirrors/albert::git+https://github.com/albertlauncher/albert.git#tag=v${pkgver}"
         "mirrors/plugins::git+https://github.com/albertlauncher/plugins.git"
         "mirrors/python::git+https://github.com/albertlauncher/python.git"
-        "mirrors/pybind11::git+https://github.com/pybind/pybind11.git"
-        "mirrors/xkcd-plugin::git+https://github.com/bergercookie/xkcd-albert-plugin.git"
-        "mirrors/jetbrains-plugin::git+https://github.com/mqus/jetbrains-albert-plugin.git")
+        "mirrors/pybind11::git+https://github.com/pybind/pybind11.git")
 sha512sums=('SKIP'
-            'SKIP'
-            'SKIP'
             'SKIP'
             'SKIP'
             'SKIP')
@@ -39,14 +33,6 @@ prepare() {
   git config submodule.python/pybind11.url "$srcdir/pybind11"
   git config submodule.python/share/modules.url "$srcdir/python"
   git -c protocol.file.allow=always submodule update python/pybind11 python/share/modules
-  
-  cd "$srcdir/albert/plugins/python/share/modules"
-  git submodule init
-  git config submodule.jetbrains_projects.url "$srcdir/jetbrains-plugin"
-  git config submodule.xkcd.url "$srcdir/xkcd-plugin"
-  # currently submodules are out-of-dated in upstream
-  # so we have to checkout them
-  git -c protocol.file.allow=always submodule update --remote --merge jetbrains_projects xkcd
 }
 
 build() {
@@ -60,19 +46,19 @@ build() {
     -DBUILD_WIDGETBOXMODEL=ON \
     -DBUILD_QMLBOXMODEL=ON \
     -DBUILD_APPLICATIONS=ON \
-    -DBUILD_CALCULATOR=ON \
+    -DBUILD_CALCULATOR=OFF \
     -DBUILD_CHROMEBOOKMARKS=ON \
     -DBUILD_DEBUG=OFF \
-    -DBUILD_FILES=ON \
-    -DBUILD_FIREFOXBOOKMARKS=ON \
-    -DBUILD_HASHGENERATOR=ON \
-    -DBUILD_MPRIS=ON \
+    -DBUILD_FILES=OFF \
+    -DBUILD_FIREFOXBOOKMARKS=OFF \
+    -DBUILD_HASHGENERATOR=OFF \
+    -DBUILD_MPRIS=OFF \
     -DBUILD_PYTHON=ON \
-    -DBUILD_SSH=ON \
+    -DBUILD_SSH=OFF \
     -DBUILD_SYSTEM=ON \
     -DBUILD_TEMPLATE=OFF \
     -DBUILD_TERMINAL=ON \
-    -DBUILD_VIRTUALBOX=ON
+    -DBUILD_VIRTUALBOX=OFF
 
   make
 }
