@@ -26,7 +26,6 @@ sha512sums=('SKIP'
             'SKIP'
             'SKIP')
 
-
 prepare() {
   mkdir -p build
 
@@ -49,7 +48,6 @@ prepare() {
   # so we have to checkout them
   git -c protocol.file.allow=always submodule update --remote --merge jetbrains_projects xkcd
 }
-
 
 build() {
   cd build
@@ -79,12 +77,8 @@ build() {
   make
 }
 
-
 package() {
   cd build
 
   make DESTDIR="$pkgdir/" install
 }
-
-# vim:set ts=2 sw=2 et:
-
