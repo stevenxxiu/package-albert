@@ -1,0 +1,12 @@
+diff --git a/src/lib/terminalprovider.cpp b/src/lib/terminalprovider.cpp
+index b77bad3d..d1002f07 100644
+--- a/src/lib/terminalprovider.cpp
++++ b/src/lib/terminalprovider.cpp
+@@ -84,6 +84,7 @@ static const std::vector<ExecutableTerminal> exec_terminals
+         {"Tilix", "tilix", "-e"},
+         {"UXTerm", "uxterm", "-e"},
+         {"Urxvt", "urxvt", "-e"},
++        {"WezTerm", "wezterm", "start"},
+         {"XTerm", "xterm", "-e"}
+ };
+ 
