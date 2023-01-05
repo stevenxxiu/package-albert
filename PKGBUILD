@@ -9,11 +9,10 @@ pkgdesc="A sophisticated standalone keyboard launcher"
 arch=('x86_64')
 url="https://github.com/albertlauncher"
 license=('custom')
-depends=('hicolor-icon-theme' 'qt6-5compat' 'qt6-declarative' 'qt6-scxml' 'qt6-shadertools' 'qt6-svg')
-makedepends=('cmake' 'git' 'libqalculate' 'pybind11' 'python' 'qt6-tools')
+depends=('hicolor-icon-theme' 'qt6-5compat' 'qt6-declarative' 'qt6-scxml' 'qt6-svg')
+makedepends=('cmake' 'git' 'pybind11' 'python' 'qt6-tools')
 optdepends=('ddgr: duckduckgo search plugin'
             'libarchive: documentation plugin'
-            'libqalculate: calculator plugin'
             'python: python extension'
             'python-docker: docker plugin'
             'python-googletrans: google translate plugin'
@@ -34,12 +33,12 @@ build() {
     -DCMAKE_FIND_PACKAGE_RESOLVE_SYMLINKS=ON \
     -DQHOTKEY_INSTALL=OFF \
     -DBUILD_PLUGIN_APPLICATIONS=ON \
-    -DBUILD_PLUGIN_CALCULATOR_QALCULATE=ON \
+    -DBUILD_PLUGIN_CALCULATOR_QALCULATE=OFF \
     -DBUILD_PLUGIN_CHROMIUM=ON \
     -DBUILD_PLUGIN_CLIPBOARD=ON \
     -DBUILD_PLUGIN_DATETIME=ON \
     -DBUILD_PLUGIN_DEBUG=OFF \
-    -DBUILD_PLUGIN_DICTIONARY=ON \
+    -DBUILD_PLUGIN_DICTIONARY=OFF \
     -DBUILD_PLUGIN_FILES=ON \
     -DBUILD_PLUGIN_HASH=ON \
     -DBUILD_PLUGIN_MPRIS=ON \
