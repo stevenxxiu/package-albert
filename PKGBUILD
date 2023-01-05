@@ -10,9 +10,8 @@ arch=('x86_64')
 url="https://github.com/albertlauncher"
 license=('custom')
 depends=('hicolor-icon-theme' 'qt6-scxml' 'qt6-svg')
-makedepends=('cmake' 'git' 'libqalculate' 'pybind11' 'python' 'qcoro' 'qtkeychain-qt6' 'qt6-tools')
+makedepends=('cmake' 'git' 'pybind11' 'python' 'qcoro' 'qtkeychain-qt6' 'qt6-tools')
 optdepends=('libarchive: documentation plugin'
-            'libqalculate: calculator plugin'
             'python: python extension')
 source=("https://github.com/albertlauncher/albert/releases/download/v${pkgver}/v${pkgver}.tar.gz")
 sha512sums=('50804ce4e7a99f382a188ec43654cc93dbb25b35600793ac617842cf8e8af3b54689928d69fb1d43d4952f264e2ae6a45522c935f76f548aaafb25f3e620d6c1')
@@ -29,12 +28,12 @@ build() {
     -DQHOTKEY_INSTALL=OFF \
     -DBUILD_PLUGIN_APPLICATIONS=ON \
     -DBUILD_PLUGIN_CAFFEINE=ON \
-    -DBUILD_PLUGIN_CALCULATOR-QALCULATE=ON \
+    -DBUILD_PLUGIN_CALCULATOR-QALCULATE=OFF \
     -DBUILD_PLUGIN_CHROMIUM=ON \
     -DBUILD_PLUGIN_CLIPBOARD=ON \
     -DBUILD_PLUGIN_DATETIME=ON \
     -DBUILD_PLUGIN_DEBUG=OFF \
-    -DBUILD_PLUGIN_DICTIONARY=ON \
+    -DBUILD_PLUGIN_DICTIONARY=OFF \
     -DBUILD_PLUGIN_DOCS=OFF \
     -DBUILD_PLUGIN_FILES=ON \
     -DBUILD_PLUGIN_GITHUB=ON \
