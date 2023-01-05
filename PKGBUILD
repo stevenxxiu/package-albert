@@ -9,10 +9,8 @@ arch=('x86_64')
 url="https://github.com/albertlauncher"
 license=('GPL')
 depends=('hicolor-icon-theme' 'qt6-scxml' 'qt6-svg')
-makedepends=('cmake' 'git' 'libqalculate' 'muparser' 'pybind11' 'python')
-optdepends=('libqalculate: calculator plugin'
-            'muparser: another calculator plugin'
-            'python: python extension'
+makedepends=('cmake' 'git' 'pybind11' 'python')
+optdepends=('python: python extension'
             'python-urllib3: python web plugins')
 source=("mirrors/albert::git+https://github.com/albertlauncher/albert.git#tag=v${pkgver}"
         "mirrors/plugins::git+https://github.com/albertlauncher/plugins.git"
@@ -54,7 +52,8 @@ build() {
     -DQHOTKEY_INSTALL=OFF \
     -DBUILD_WIDGETSBOXMODEL=ON \
     -DBUILD_APPLICATIONS_XDG=ON \
-    -DBUILD_CALCULATOR=ON \
+    -DBUILD_CALCULATOR_MUPARSER=OFF \
+    -DBUILD_CALCULATOR_QALCULATE=OFF \
     -DBUILD_CHROMIUM=ON \
     -DBUILD_DEBUG=OFF \
     -DBUILD_FILES=ON \
