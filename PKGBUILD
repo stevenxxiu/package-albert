@@ -9,10 +9,9 @@ pkgdesc="A sophisticated standalone keyboard launcher"
 arch=('x86_64')
 url="https://github.com/albertlauncher"
 license=('custom')
-depends=('hicolor-icon-theme' 'qt6-5compat' 'qt6-declarative' 'qt6-scxml' 'qt6-shadertools' 'qt6-svg' 'qtkeychain-qt6')
-makedepends=('cmake' 'git' 'libqalculate' 'pybind11' 'python' 'qt6-tools')
+depends=('hicolor-icon-theme' 'qt6-5compat' 'qt6-declarative' 'qt6-scxml' 'qt6-svg' 'qtkeychain-qt6')
+makedepends=('cmake' 'git' 'pybind11' 'python' 'qt6-tools')
 optdepends=('libarchive: documentation plugin'
-            'libqalculate: calculator plugin'
             'python: python extension')
 source=("https://github.com/albertlauncher/albert/releases/download/v${pkgver}/v${pkgver}.tar.gz"
         "python-ast-fix.patch::https://github.com/albertlauncher/albert-plugin-python/commit/53047ecdf8b153d3ea6eba218a7b0e16ec72bd9a.patch")
@@ -34,12 +33,12 @@ build() {
     -DQHOTKEY_INSTALL=OFF \
     -DBUILD_PLUGIN_APPLICATIONS=ON \
     -DBUILD_PLUGIN_CAFFEINE=ON \
-    -DBUILD_PLUGIN_CALCULATOR-QALCULATE=ON \
+    -DBUILD_PLUGIN_CALCULATOR-QALCULATE=OFF \
     -DBUILD_PLUGIN_CHROMIUM=ON \
     -DBUILD_PLUGIN_CLIPBOARD=ON \
     -DBUILD_PLUGIN_DATETIME=ON \
     -DBUILD_PLUGIN_DEBUG=OFF \
-    -DBUILD_PLUGIN_DICTIONARY=ON \
+    -DBUILD_PLUGIN_DICTIONARY=OFF \
     -DBUILD_PLUGIN_DOCS=OFF \
     -DBUILD_PLUGIN_FILES=ON \
     -DBUILD_PLUGIN_GITHUB=ON \
