@@ -45,6 +45,8 @@ prepare() {
   git submodule init
   git config submodule.python/plugins.url "$srcdir/python"
   git -c protocol.file.allow=always submodule update python/plugins
+
+  patch --forward --strip=1 --input="${srcdir}/../0001-revert-support-rich-text.patch"
 }
 
 
