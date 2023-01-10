@@ -21,6 +21,11 @@ optdepends=('ddgr: duckduckgo search plugin'
             'python-virtualbox: virtualbox plugin')
 source=("https://github.com/albertlauncher/albert/releases/download/v${pkgver}/v${pkgver}.tar.gz")
 
+prepare() {
+  cd "$srcdir/albert/plugins"
+  patch --forward --strip=1 --input="${srcdir}/../0001-revert-support-rich-text.patch"
+}
+
 build() {
   mkdir -p build
   cd build
@@ -52,7 +57,6 @@ build() {
 
   make
 }
-
 
 package() {
   cd build
