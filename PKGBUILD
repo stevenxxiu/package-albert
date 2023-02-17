@@ -33,6 +33,8 @@ prepare() {
   mkdir -p build
 
   cd "$srcdir/albert"
+  patch --forward --strip=1 --input="${srcdir}/../0001-fix-change-config-path-from-.config-albert.conf-back.patch"
+
   git submodule init
   
   git config submodule.plugins.url "$srcdir/plugins"
