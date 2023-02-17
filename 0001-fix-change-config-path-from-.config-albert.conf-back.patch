@@ -1,0 +1,265 @@
+From bdc76fd9c01f679b03a13b2c631731fb8aa70344 Mon Sep 17 00:00:00 2001
+From: Steven Xu <stevenxxiu@gmail.com>
+Date: Sat, 24 Jun 2023 16:40:05 +1000
+Subject: [PATCH 1/1] fix: change config path from `~/.config/albert.conf` back
+ to `~/.config/albert/albert.conf`, fixes #1191
+
+---
+ src/albert.cpp               |  2 +-
+ src/extension.cpp            |  2 +-
+ src/hotkey.cpp               |  4 ++--
+ src/nativepluginprovider.cpp |  8 +++++---
+ src/pluginregistry.cpp       |  6 ++++--
+ src/queryengine.cpp          | 10 +++++-----
+ src/telemetry.cpp            | 12 +++++++-----
+ src/terminalprovider.cpp     |  5 +++--
+ src/trayicon.cpp             |  4 ++--
+ 9 files changed, 30 insertions(+), 23 deletions(-)
+
+diff --git a/src/albert.cpp b/src/albert.cpp
+index 2e04a28..754300a 100644
+--- a/src/albert.cpp
++++ b/src/albert.cpp
+@@ -193,7 +193,7 @@ static void printSystemReport()
+ 
+ static void notifyVersionChange()
+ {
+-    auto settings = QSettings(qApp->applicationName());
++    auto settings = QSettings(qApp->applicationName(), qApp->applicationName());
+     auto current_version = qApp->applicationVersion();
+     auto last_used_version = settings.value(CFG_LAST_USED_VERSION).toString();
+ 
+diff --git a/src/extension.cpp b/src/extension.cpp
+index a7b1aab..7c12580 100644
+--- a/src/extension.cpp
++++ b/src/extension.cpp
+@@ -29,7 +29,7 @@ QDir albert::Extension::dataDir() const
+ 
+ std::unique_ptr<QSettings> albert::Extension::settings() const
+ {
+-    auto s = std::make_unique<QSettings>(qApp->applicationName());
++    auto s = std::make_unique<QSettings>(qApp->applicationName(), qApp->applicationName());
+     s->beginGroup(id());
+     return s;
+ }
+diff --git a/src/hotkey.cpp b/src/hotkey.cpp
+index e0c63c5..b18681c 100644
+--- a/src/hotkey.cpp
++++ b/src/hotkey.cpp
+@@ -11,7 +11,7 @@ static const char *DEF_HOTKEY = "Ctrl+Space";
+ 
+ Hotkey::Hotkey()
+ {
+-    QSettings s(qApp->applicationName());
++    QSettings s(qApp->applicationName(), qApp->applicationName());
+     if (isPlatformSupported())
+         setHotkey(QKeySequence::fromString(s.value(CFG_HOTKEY, DEF_HOTKEY).toString())[0]);
+     else {
+@@ -42,7 +42,7 @@ bool Hotkey::setHotkey(QKeyCombination keycode)
+ 
+         hotkey_ = std::move(hotkey);
+ 
+-        QSettings(qApp->applicationName()).setValue(CFG_HOTKEY, ks.toString());
++        QSettings(qApp->applicationName(), qApp->applicationName()).setValue(CFG_HOTKEY, ks.toString());
+ 
+         QObject::connect(hotkey_.get(), &QHotkey::activated,
+                          qApp, [](){ albert::toggle(); });
+diff --git a/src/nativepluginprovider.cpp b/src/nativepluginprovider.cpp
+index c8f6c0f..f6c1b78 100644
+--- a/src/nativepluginprovider.cpp
++++ b/src/nativepluginprovider.cpp
+@@ -279,7 +279,8 @@ void NativePluginProvider::loadFrontend()
+     };
+ 
+     // Try loading the configured frontend
+-    auto cfg_frontend = QSettings(qApp->applicationName()).value(CFG_FRONTEND_ID, DEF_FRONTEND_ID).toString();
++    auto cfg_frontend = QSettings(qApp->applicationName(), qApp->applicationName())
++        .value(CFG_FRONTEND_ID, DEF_FRONTEND_ID).toString();
+     if (auto it = find_if(frontend_plugins_.begin(), frontend_plugins_.end(),
+                           [&](const NativePluginLoader *loader){ return cfg_frontend == loader->metaData().id; });
+             it == frontend_plugins_.end())
+@@ -292,7 +293,8 @@ void NativePluginProvider::loadFrontend()
+     for (auto &loader : frontend_plugins_)
+         if (frontend_ = load_frontend(loader); frontend_) {
+             WARN << QString("Using %1 instead.").arg(loader->metaData().id);
+-            QSettings(qApp->applicationName()).setValue(CFG_FRONTEND_ID, loader->metaData().id);
++            QSettings(qApp->applicationName(), qApp->applicationName())
++                .setValue(CFG_FRONTEND_ID, loader->metaData().id);
+             return;
+         }
+     qFatal("Could not load any frontend.");
+@@ -305,7 +307,7 @@ const vector<NativePluginLoader*> &NativePluginProvider::frontendPlugins() { ret
+ void NativePluginProvider::setFrontend(uint index)
+ {
+     auto id = frontend_plugins_[index]->metaData().id;
+-    QSettings(qApp->applicationName()).setValue(CFG_FRONTEND_ID, id);
++    QSettings(qApp->applicationName(), qApp->applicationName()).setValue(CFG_FRONTEND_ID, id);
+     if (id != frontend_->id()){
+         QMessageBox msgBox(QMessageBox::Question, "Restart?",
+                            "Changing the frontend needs a restart. Do you want to restart Albert?",
+diff --git a/src/pluginregistry.cpp b/src/pluginregistry.cpp
+index 07d8d42..84c5568 100644
+--- a/src/pluginregistry.cpp
++++ b/src/pluginregistry.cpp
+@@ -26,14 +26,16 @@ vector<const PluginLoader*> PluginRegistry::plugins() const
+ 
+ bool PluginRegistry::isEnabled(const QString &id) const
+ {
+-    return QSettings(qApp->applicationName()).value(QString("%1/enabled").arg(id), false).toBool();
++    return QSettings(qApp->applicationName(), qApp->applicationName())
++        .value(QString("%1/enabled").arg(id), false).toBool();
+ }
+ 
+ void PluginRegistry::enable(const QString &id, bool enable)
+ {
+     if (plugins_.contains(id)){
+         if (isEnabled(id) != enable){
+-            QSettings(qApp->applicationName()).setValue(QString("%1/enabled").arg(id), enable);
++            QSettings(qApp->applicationName(), qApp->applicationName())
++                .setValue(QString("%1/enabled").arg(id), enable);
+             load(id, enable);
+         }
+     } else
+diff --git a/src/queryengine.cpp b/src/queryengine.cpp
+index b2177a3..8881ecf 100644
+--- a/src/queryengine.cpp
++++ b/src/queryengine.cpp
+@@ -38,7 +38,7 @@ QueryEngine::QueryEngine(ExtensionRegistry &registry):
+ {
+     UsageDatabase::initializeDatabase();
+ 
+-    QSettings s(qApp->applicationName());
++    QSettings s(qApp->applicationName(), qApp->applicationName());
+     fuzzy_ = s.value(CFG_FUZZY, DEF_FUZZY).toBool();
+     separators_ = s.value(CFG_SEPARATORS, DEF_SEPARATORS).toString();
+     memory_decay_ = s.value(CFG_MEMORY_DECAY, DEF_MEMORY_DECAY).toDouble();
+@@ -243,7 +243,7 @@ double QueryEngine::memoryDecay() const { return memory_decay_; }
+ void QueryEngine::setMemoryDecay(double val)
+ {
+     memory_decay_ = val;
+-    QSettings(qApp->applicationName()).setValue(CFG_MEMORY_DECAY, val);
++    QSettings(qApp->applicationName(), qApp->applicationName()).setValue(CFG_MEMORY_DECAY, val);
+     updateUsageScore();
+ }
+ 
+@@ -253,7 +253,7 @@ bool QueryEngine::prioritizePerfectMatch() const
+ void QueryEngine::setPrioritizePerfectMatch(bool val)
+ {
+     prioritize_perfect_match_ = val;
+-    QSettings(qApp->applicationName()).setValue(CFG_PRIO_PERFECT, val);
++    QSettings(qApp->applicationName(), qApp->applicationName()).setValue(CFG_PRIO_PERFECT, val);
+     GlobalQueryHandlerPrivate::setPrioritizePerfectMatch(prioritize_perfect_match_);
+ }
+ 
+@@ -262,7 +262,7 @@ bool QueryEngine::fuzzy() const { return fuzzy_; }
+ void QueryEngine::setFuzzy(bool fuzzy)
+ {
+     fuzzy_ = fuzzy;
+-    QSettings(qApp->applicationName()).setValue(CFG_FUZZY, fuzzy);
++    QSettings(qApp->applicationName(), qApp->applicationName()).setValue(CFG_FUZZY, fuzzy);
+     for (auto *handler : enabled_global_handlers_)
+         if (auto *ih = dynamic_cast<IndexQueryHandler*>(handler); ih)
+             ih->d->setIndex(make_unique<ItemIndex>(separators_, false, GRAM_SIZE,
+@@ -274,7 +274,7 @@ const QString &QueryEngine::separators() const { return separators_; }
+ void QueryEngine::setSeparators(const QString &separators)
+ {
+     separators_ = separators;
+-    QSettings(qApp->applicationName()).setValue(CFG_SEPARATORS, separators);
++    QSettings(qApp->applicationName(), qApp->applicationName()).setValue(CFG_SEPARATORS, separators);
+     for (auto *handler : enabled_global_handlers_)
+         if (auto *ih = dynamic_cast<IndexQueryHandler*>(handler); ih)
+             ih->d->setIndex(make_unique<ItemIndex>(separators_, false, GRAM_SIZE,
+diff --git a/src/telemetry.cpp b/src/telemetry.cpp
+index fa608aa..e775c0a 100644
+--- a/src/telemetry.cpp
++++ b/src/telemetry.cpp
+@@ -21,7 +21,7 @@ Telemetry::Telemetry()
+ {
+     QObject::connect(&timer_, &QTimer::timeout, [this]{trySendReport();});
+ 
+-    QSettings settings(qApp->applicationName());
++    QSettings settings(qApp->applicationName(), qApp->applicationName());
+     if (!settings.contains(CFG_TELEMETRY)) {
+         QMessageBox mb(QMessageBox::Question, "Albert telemetry",
+                        "Albert collects anonymous data to improve user experience. You can check "
+@@ -40,12 +40,12 @@ void Telemetry::enable(bool enable)
+         timer_.start(60000);
+     else
+         timer_.stop();
+-    QSettings(qApp->applicationName()).setValue(CFG_TELEMETRY, enable);
++    QSettings(qApp->applicationName(), qApp->applicationName()).setValue(CFG_TELEMETRY, enable);
+ }
+ 
+ bool Telemetry::isEnabled() const
+ {
+-    return QSettings(qApp->applicationName()).value(CFG_TELEMETRY).toBool();
++    return QSettings(qApp->applicationName(), qApp->applicationName()).value(CFG_TELEMETRY).toBool();
+ }
+ 
+ void Telemetry::trySendReport()
+@@ -53,7 +53,8 @@ void Telemetry::trySendReport()
+     // timezones and daytimes of users make it complicated to get trustworthy per day data.
+     // Therefore three hours sampling rate.
+ 
+-    auto ts = QSettings(qApp->applicationName()).value(CFG_LAST_REPORT, DEF_LAST_REPORT).toUInt();
++    auto ts = QSettings(qApp->applicationName(), qApp->applicationName())
++        .value(CFG_LAST_REPORT, DEF_LAST_REPORT).toUInt();
+     if (ts < QDateTime::currentSecsSinceEpoch() - 10800) {
+         QJsonObject object = buildReport();
+         QString addr = "Zffb,!!*\" $## $\"' **!";
+@@ -66,7 +67,8 @@ void Telemetry::trySendReport()
+         QObject::connect(reply, &QNetworkReply::finished, [reply](){
+             if (reply->error() == QNetworkReply::NoError){
+                 DEBG << "Report sent.";
+-                QSettings(qApp->applicationName()).setValue(CFG_LAST_REPORT, QDateTime::currentSecsSinceEpoch());
++                QSettings(qApp->applicationName(), qApp->applicationName())
++                    .setValue(CFG_LAST_REPORT, QDateTime::currentSecsSinceEpoch());
+             }
+             reply->deleteLater();
+         });
+diff --git a/src/terminalprovider.cpp b/src/terminalprovider.cpp
+index 82854ed..a3fc568 100644
+--- a/src/terminalprovider.cpp
++++ b/src/terminalprovider.cpp
+@@ -189,7 +189,8 @@ TerminalProvider::TerminalProvider() : terminal_(nullptr)
+         qFatal("No terminals available.");
+ 
+     // Set the configured terminal
+-    auto cfg_term_cmd = QSettings(qApp->applicationName()).value(CFG_TERM, QString()).toString();
++    auto cfg_term_cmd = QSettings(qApp->applicationName(), qApp->applicationName())
++        .value(CFG_TERM, QString()).toString();
+     for (const auto & terminal : terminals_)
+         if (terminal->name() == cfg_term_cmd)
+             terminal_ = terminal.get();
+@@ -214,5 +215,5 @@ const vector<unique_ptr<Terminal>> &TerminalProvider::terminals() const
+ void TerminalProvider::setTerminal(uint i)
+ {
+     terminal_ = terminals_[i].get();
+-    QSettings(qApp->applicationName()).setValue(CFG_TERM, terminal_->name());
++    QSettings(qApp->applicationName(), qApp->applicationName()).setValue(CFG_TERM, terminal_->name());
+ }
+diff --git a/src/trayicon.cpp b/src/trayicon.cpp
+index 097ef0a..7a25bc8 100644
+--- a/src/trayicon.cpp
++++ b/src/trayicon.cpp
+@@ -26,7 +26,7 @@ TrayIcon::TrayIcon() {
+     icon.setIsMask(true);
+     setIcon(icon);
+ 
+-    setVisible(QSettings(qApp->applicationName()).value(CFG_SHOWTRAY, DEF_SHOWTRAY).toBool());
++    setVisible(QSettings(qApp->applicationName(), qApp->applicationName()).value(CFG_SHOWTRAY, DEF_SHOWTRAY).toBool());
+ 
+ //    QObject::connect(this, &TrayIcon::activated, [](QSystemTrayIcon::ActivationReason reason){
+ //        if( reason == QSystemTrayIcon::ActivationReason::Trigger)
+@@ -54,7 +54,7 @@ TrayIcon::TrayIcon() {
+ }
+ 
+ void TrayIcon::setVisible(bool enable) {
+-    QSettings(qApp->applicationName()).setValue(CFG_SHOWTRAY, enable);
++    QSettings(qApp->applicationName(), qApp->applicationName()).setValue(CFG_SHOWTRAY, enable);
+     QSystemTrayIcon::setVisible(enable);
+ }
+ 
+-- 
+2.41.0
+
