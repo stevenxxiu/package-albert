@@ -1,0 +1,40 @@
+From e72a18a0fc3ca1b41d4aa036d10120b817760b95 Mon Sep 17 00:00:00 2001
+From: Steven Xu <stevenxxiu@gmail.com>
+Date: Sat, 24 Jun 2023 16:40:05 +1000
+Subject: [PATCH 1/1] fix: change config path from `~/.config/albert.conf` back
+ to `~/.config/albert/albert.conf`, fixes #1191
+
+---
+ src/albert.cpp         | 2 +-
+ src/plugininstance.cpp | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/albert.cpp b/src/albert.cpp
+index 44b64dd5..a8a16efc 100644
+--- a/src/albert.cpp
++++ b/src/albert.cpp
+@@ -237,7 +237,7 @@ QNetworkAccessManager *albert::networkManager()
+ { return &app->network_manager; }
+ 
+ std::unique_ptr<QSettings> albert::settings()
+-{ return make_unique<QSettings>(qApp->applicationName()); }
++{ return make_unique<QSettings>(qApp->applicationName(), qApp->applicationName()); }
+ 
+ std::unique_ptr<QSettings> albert::state()
+ { return make_unique<QSettings>(QString("%1/%2").arg(cacheLocation(), "albert.state"), QSettings::IniFormat); }
+diff --git a/src/plugininstance.cpp b/src/plugininstance.cpp
+index 0013f5a2..22f51219 100644
+--- a/src/plugininstance.cpp
++++ b/src/plugininstance.cpp
+@@ -51,7 +51,7 @@ std::unique_ptr<QDir> albert::PluginInstance::dataDir() const
+ 
+ std::unique_ptr<QSettings> albert::PluginInstance::settings() const
+ {
+-    auto s = std::make_unique<QSettings>(qApp->applicationName());
++    auto s = std::make_unique<QSettings>(qApp->applicationName(), qApp->applicationName());
+     s->beginGroup(id());
+     return s;
+ }
+-- 
+2.41.0
+

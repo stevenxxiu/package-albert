@@ -22,6 +22,9 @@ optdepends=('ddgr: duckduckgo search plugin'
 source=("https://github.com/albertlauncher/albert/releases/download/v${pkgver}/v${pkgver}.tar.gz")
 
 prepare() {
+  cd "$srcdir/albert"
+  patch --forward --strip=1 --input="${srcdir}/../0001-fix-change-config-path-from-.config-albert.conf-back.patch"
+
   cd "$srcdir/albert/plugins"
   patch --forward --strip=1 --input="${srcdir}/../0001-revert-support-rich-text.patch"
 }
