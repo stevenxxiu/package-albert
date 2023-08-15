@@ -2,7 +2,7 @@
 # Contributor: Manuel Schneider  <manuelschneid3r at googles mail>
 
 pkgname=albert
-pkgver=0.21.2
+pkgver=0.22.2
 pkgrel=1
 pkgdesc="A sophisticated standalone keyboard launcher"
 arch=('x86_64')
@@ -11,7 +11,8 @@ license=('GPL')
 depends=('hicolor-icon-theme' 'qt6-scxml' 'qt6-svg')
 makedepends=('cmake' 'git' 'pybind11' 'python')
 optdepends=('python: python extension'
-            'python-urllib3: python web plugins')
+            'python-urllib3: python web plugins'
+            'qt6-shadertools: QML Box Model')
 source=("mirrors/albert::git+https://github.com/albertlauncher/albert.git#tag=v${pkgver}"
         "mirrors/plugins::git+https://github.com/albertlauncher/plugins.git"
         "mirrors/python::git+https://github.com/albertlauncher/python.git"
@@ -27,10 +28,13 @@ prepare() {
 
   cd "$srcdir/albert"
   git submodule init
-  
+
   git config submodule.plugins.url "$srcdir/plugins"
-  git -c protocol.file.allow=always submodule update plugins
-  
+  git -c protocol.file.allow=always submodule update plugins && true
+  cd "$srcdir/albert/plugins"
+  git checkout 2b6d8b529a7eea3b35c24af8b13a24ca32517102 --quiet
+
+  cd "$srcdir/albert"
   git config submodule.lib/QHotkey.url "$srcdir/qhotkey"
   git -c protocol.file.allow=always submodule update lib/QHotkey
 
