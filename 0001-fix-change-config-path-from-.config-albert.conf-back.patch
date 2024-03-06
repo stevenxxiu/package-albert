@@ -1,0 +1,26 @@
+From 48461fdeb24f60ddcb6e4b6dadd11c6810650ac2 Mon Sep 17 00:00:00 2001
+From: Steven Xu <stevenxxiu@gmail.com>
+Date: Sat, 24 Jun 2023 16:40:05 +1000
+Subject: [PATCH 1/1] fix: change config path from `~/.config/albert.conf` back
+ to `~/.config/albert/albert.conf`, fixes #1191
+
+---
+ src/albert.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/albert.cpp b/src/albert.cpp
+index a4bb2dcb..230d6086 100644
+--- a/src/albert.cpp
++++ b/src/albert.cpp
+@@ -182,7 +182,7 @@ QNetworkAccessManager *albert::networkManager()
+ { return &app->network_manager; }
+ 
+ std::unique_ptr<QSettings> albert::settings()
+-{ return make_unique<QSettings>(qApp->applicationName()); }
++{ return make_unique<QSettings>(qApp->applicationName(), qApp->applicationName()); }
+ 
+ std::unique_ptr<QSettings> albert::state()
+ { return make_unique<QSettings>(QString("%1/%2").arg(cacheLocation(), "albert.state"), QSettings::IniFormat); }
+-- 
+2.44.0
+
