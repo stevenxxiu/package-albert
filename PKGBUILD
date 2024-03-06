@@ -28,6 +28,11 @@ prepare() {
   patch -p0 -i gh1426.patch
 }
 
+prepare() {
+  cd "$srcdir/albert/plugins"
+  patch --forward --strip=1 --input="${srcdir}/../0001-revert-support-rich-text.patch"
+}
+
 build() {
   mkdir -p build
   cd build
