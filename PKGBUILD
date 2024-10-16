@@ -18,6 +18,7 @@ source=("https://github.com/albertlauncher/albert/releases/download/v${pkgver}/v
 prepare() {
   cd "$srcdir/albert/plugins"
   patch --forward --strip=1 --input="${srcdir}/../0001-revert-support-rich-text.patch"
+  patch --forward --strip=1 --input="${srcdir}/../0002-fix-segfaults-qt-6.8.diff"
 }
 
 build() {
