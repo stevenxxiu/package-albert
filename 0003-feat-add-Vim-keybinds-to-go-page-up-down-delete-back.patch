@@ -1,0 +1,58 @@
+From a2b606e009eeed29c4f80e56e1e8d23ebf743024 Mon Sep 17 00:00:00 2001
+From: Steven Xu <stevenxxiu@gmail.com>
+Date: Sun, 20 Oct 2024 18:52:32 +1100
+Subject: [PATCH 3/3] feat: add *Vim* keybinds to go page up/down, delete
+ backwards
+
+---
+ widgetsboxmodel/src/window.cpp | 34 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 34 insertions(+)
+
+diff --git a/widgetsboxmodel/src/window.cpp b/widgetsboxmodel/src/window.cpp
+index 189b609..6c773e2 100644
+--- a/widgetsboxmodel/src/window.cpp
++++ b/widgetsboxmodel/src/window.cpp
+@@ -800,6 +800,40 @@ bool Window::eventFilter(QObject *watched, QEvent *event)
+                 }
+                 break;
+ 
++            case Qt::Key_U:
++                if (keyEvent->modifiers().testFlag(Qt::ControlModifier)){
++                    QKeyEvent e(QEvent::KeyPress, Qt::Key_PageUp, keyEvent->modifiers().setFlag(Qt::ControlModifier, false));
++                    QApplication::sendEvent(input_line, &e);
++                    return true;
++                }
++                break;
++
++            case Qt::Key_D:
++                if (keyEvent->modifiers().testFlag(Qt::ControlModifier)){
++                    QKeyEvent e(QEvent::KeyPress, Qt::Key_PageDown, keyEvent->modifiers().setFlag(Qt::ControlModifier, false));
++                    QApplication::sendEvent(input_line, &e);
++                }
++                break;
++
++            case Qt::Key_W:
++                if (keyEvent->modifiers().testFlag(Qt::ControlModifier)){
++                    QString text = input_line->text();
++                    int endPos = input_line->cursorPosition();
++                    int pos = endPos;
++                    pos -= 1;
++                    while (text[pos].isSpace() && pos >= 0) {
++                        pos -= 1;
++                    }
++                    while (!text[pos].isSpace() && pos >= 0) {
++                        pos -= 1;
++                    }
++                    pos += 1;
++                    text.remove(pos, endPos - pos);
++                    input_line->setText(text);
++                    input_line->setCursorPosition(pos);
++                }
++                break;
++
+             case Qt::Key_Comma:{
+                 if (keyEvent->modifiers() == Qt::ControlModifier || keyEvent->modifiers() == Qt::AltModifier){
+                     showSettings();
+-- 
+2.47.0
+

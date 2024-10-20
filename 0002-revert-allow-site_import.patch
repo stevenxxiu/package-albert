@@ -1,7 +1,7 @@
 From 0a74ad4b58a094b7ea49d3eea8ce6d76bac85cc0 Mon Sep 17 00:00:00 2001
 From: Steven Xu <stevenxxiu@gmail.com>
 Date: Sun, 20 Oct 2024 18:14:59 +1100
-Subject: [PATCH 2/2] revert: allow `site_import`
+Subject: [PATCH 2/3] revert: allow `site_import`
 
 ---
  python/src/plugin.cpp | 2 --
