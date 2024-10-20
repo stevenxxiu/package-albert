@@ -1,25 +1,25 @@
-From 8f57935f6bed9aed51da246107b60a5e9442225a Mon Sep 17 00:00:00 2001
+From cc49890ce95c9c815d4c16cf46e65c95f3375a6a Mon Sep 17 00:00:00 2001
 From: Steven Xu <stevenxxiu@gmail.com>
 Date: Tue, 10 Jan 2023 21:20:21 +1100
-Subject: [PATCH 1/1] revert: support rich text
+Subject: [PATCH 1/2] revert: support rich text
 
 ---
  widgetsboxmodel/src/itemdelegate.cpp | 36 +++++++++++-----------------
  1 file changed, 14 insertions(+), 22 deletions(-)
 
 diff --git a/widgetsboxmodel/src/itemdelegate.cpp b/widgetsboxmodel/src/itemdelegate.cpp
-index 9189c63..72251fc 100644
+index 702cb1d..45f11cc 100644
 --- a/widgetsboxmodel/src/itemdelegate.cpp
 +++ b/widgetsboxmodel/src/itemdelegate.cpp
-@@ -2,6 +2,7 @@
+@@ -1,6 +1,7 @@
+ // Copyright (c) 2014-2024 Manuel Schneider
  
- #include "albert/extension/frontend/itemroles.h"
  #include "itemdelegate.h"
 +#include <QAbstractTextDocumentLayout>
  #include <QPainter>
- using namespace albert;
- 
-@@ -64,32 +65,23 @@ void ItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &options,
+ #include <QPixmapCache>
+ #include <albert/frontend.h>
+@@ -75,32 +76,23 @@ void ItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &options,
      contentRect.setTop(option.rect.y()+option.rect.height()/2-(fontMetrics1.height()+fontMetrics2.height())/2);
      contentRect.setBottom(option.rect.y()+option.rect.height()/2+(fontMetrics1.height()+fontMetrics2.height())/2);
      QRect textRect = contentRect.adjusted(0,-2,0,-fontMetrics2.height()-2);
@@ -66,5 +66,5 @@ index 9189c63..72251fc 100644
      //    // Test
      //    painter->drawRect(option.rect);
 -- 
-2.44.0
+2.47.0
 
