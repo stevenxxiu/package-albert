@@ -1,0 +1,24 @@
+From 63fe2c04c804f1178e0d1dc299a68a7df3132759 Mon Sep 17 00:00:00 2001
+From: Steven Xu <stevenxxiu@gmail.com>
+Date: Sun, 20 Oct 2024 18:14:59 +1100
+Subject: [PATCH 2/3] revert: allow `site_import`
+
+---
+ python/src/plugin.cpp | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/python/src/plugin.cpp b/python/src/plugin.cpp
+index 7ea6adc..4e8b82c 100644
+--- a/python/src/plugin.cpp
++++ b/python/src/plugin.cpp
+@@ -146,7 +146,6 @@ void Plugin::initPythonInterpreter() const
+     DEBG << "Initializing Python interpreter";
+     PyConfig config;
+     PyConfig_InitIsolatedConfig(&config);
+-    config.site_import = 0;
+     dumpPyConfig(config);
+     if (auto status = Py_InitializeFromConfig(&config); PyStatus_Exception(status))
+         throw runtime_error(Plugin::tr("Failed initializing the interpreter: %1 %2")
+-- 
+2.48.1
+
