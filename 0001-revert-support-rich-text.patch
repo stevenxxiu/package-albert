@@ -1,0 +1,70 @@
+From 168cc0c7a7f34687dcf1e1d2529e01c89e6fd621 Mon Sep 17 00:00:00 2001
+From: Steven Xu <stevenxxiu@gmail.com>
+Date: Thu, 3 Apr 2025 04:28:28 +1100
+Subject: [PATCH 1/2] revert: support rich text
+
+---
+ src/itemdelegate.cpp | 36 ++++++++++++++----------------------
+ 1 file changed, 14 insertions(+), 22 deletions(-)
+
+diff --git a/src/itemdelegate.cpp b/src/itemdelegate.cpp
+index 9ece741..d793ade 100644
+--- a/src/itemdelegate.cpp
++++ b/src/itemdelegate.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include "itemdelegate.h"
+ #include "resultitemmodel.h"
++#include <QAbstractTextDocumentLayout>
+ #include <QPainter>
+ #include <QPixmapCache>
+ #include <albert/frontend.h>
+@@ -83,32 +84,23 @@ void ItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &options,
+     contentRect.setTop(option.rect.y()+option.rect.height()/2-(fontMetrics1.height()+fontMetrics2.height())/2);
+     contentRect.setBottom(option.rect.y()+option.rect.height()/2+(fontMetrics1.height()+fontMetrics2.height())/2);
+     QRect textRect = contentRect.adjusted(0,-2,0,-fontMetrics2.height()-2);
+-    QRect subTextRect = contentRect.adjusted(0,fontMetrics1.height()-2,0,-2);
++
++    QAbstractTextDocumentLayout::PaintContext ctx;
++    ctx.palette.setColor(QPalette::Text, option.widget->palette().color(
++      (option.state & QStyle::State_Selected) ? QPalette::HighlightedText : QPalette::WindowText));
+ 
+     // Draw item text
+-    QString text = fontMetrics1.elidedText(index.data((int)ItemRoles::TextRole).toString(),
+-                                           option.textElideMode, textRect.width());
+-    painter->setFont(font1);
+-    option.widget->style()->drawItemText(painter,
+-                                         textRect,
+-                                         option.displayAlignment,
+-                                         option.palette,
+-                                         option.state & QStyle::State_Enabled,
+-                                         text,
+-                                         (option.state & QStyle::State_Selected) ? QPalette::HighlightedText : QPalette::WindowText);
++    QTextDocument doc;
++    doc.setDefaultFont(font1);
++    painter->translate(textRect.left(), textRect.top());
++    doc.setHtml(index.data((int)ItemRoles::TextRole).toString());
++    doc.documentLayout()->draw(painter, ctx);
+ 
+     // Draw item subtext
+-    text = fontMetrics2.elidedText(index.data((int)ItemRoles::SubTextRole).toString(),
+-                                   option.textElideMode, subTextRect.width());
+-    painter->setFont(font2);
+-    option.widget->style()->drawItemText(painter,
+-                                         subTextRect,
+-                                         Qt::AlignBottom|Qt::AlignLeft,
+-                                         option.palette,
+-                                         option.state & QStyle::State_Enabled,
+-                                         text,
+-                                         (option.state & QStyle::State_Selected) ? QPalette::HighlightedText : QPalette::PlaceholderText);
+-
++    doc.setDefaultFont(font2);
++    painter->translate(0, textRect.height()-4);
++    doc.setHtml(index.data((int)ItemRoles::SubTextRole).toString());
++    doc.documentLayout()->draw(painter, ctx);
+ 
+     //    // Test
+     //    painter->drawRect(option.rect);
+-- 
+2.49.0
+
