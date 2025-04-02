@@ -17,6 +17,9 @@ source=("https://github.com/albertlauncher/albert/releases/download/v${pkgver}/v
 sha512sums=('50804ce4e7a99f382a188ec43654cc93dbb25b35600793ac617842cf8e8af3b54689928d69fb1d43d4952f264e2ae6a45522c935f76f548aaafb25f3e620d6c1')
 
 prepare() {
+  cd "$srcdir/albert/plugins/python/"
+  patch --forward --strip=1 --input="${srcdir}/../0001-revert-allow-site_import.patch"
+
   cd "$srcdir/albert/plugins/widgetsboxmodel/"
   patch --forward --strip=1 --input="${srcdir}/../0001-feat-support-rich-text.patch"
 }
