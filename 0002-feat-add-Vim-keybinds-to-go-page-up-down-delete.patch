@@ -1,0 +1,99 @@
+From 4ac399fa0007e701e0a779b506718707db46ee6d Mon Sep 17 00:00:00 2001
+From: Steven Xu <stevenxxiu@gmail.com>
+Date: Wed, 21 Jan 2026 01:48:03 +1100
+Subject: [PATCH 2/2] feat: add *Vim* keybinds to go page up/down, delete
+
+---
+ src/inputline.cpp | 28 ++++++++++++++++++++++++++++
+ src/inputline.h   |  2 ++
+ src/window.cpp    |  8 ++++++++
+ 3 files changed, 38 insertions(+)
+
+diff --git a/src/inputline.cpp b/src/inputline.cpp
+index 02160ca..08f1547 100644
+--- a/src/inputline.cpp
++++ b/src/inputline.cpp
+@@ -152,6 +152,34 @@ void InputLine::setText(QString t)
+     connect(this, &QPlainTextEdit::textChanged, this, &InputLine::textEdited);
+ }
+ 
++void InputLine::deleteWordBackwards()
++{
++    disconnect(this, &QPlainTextEdit::textChanged, this, &InputLine::textEdited);
++
++    QTextCursor c = textCursor();
++    int endPos = c.position();
++    if (endPos == 0)
++        return;
++
++    QString text = toPlainText();
++    int pos = endPos - 1;
++    while (pos >= 0 && text[pos].isSpace()) {
++        pos -= 1;
++    }
++    while (pos >= 0 && !text[pos].isSpace()) {
++        pos -= 1;
++    }
++    pos += 1;
++    c.beginEditBlock();
++    c.setPosition(pos);
++    c.setPosition(endPos, QTextCursor::KeepAnchor);
++    c.removeSelectedText();
++    c.endEditBlock();
++    setTextCursor(c);
++
++    connect(this, &QPlainTextEdit::textChanged, this, &InputLine::textEdited);
++}
++
+ uint InputLine::fontSize() const { return font().pointSize(); }
+ 
+ void InputLine::setFontSize(uint val)
+diff --git a/src/inputline.h b/src/inputline.h
+index 4ae2ce9..059e696 100644
+--- a/src/inputline.h
++++ b/src/inputline.h
+@@ -24,6 +24,8 @@ public:
+     QString text() const;
+     void setText(QString);
+ 
++    void deleteWordBackwards();
++
+     uint fontSize() const;
+     void setFontSize(uint);
+ 
+diff --git a/src/window.cpp b/src/window.cpp
+index 161af90..687711b 100644
+--- a/src/window.cpp
++++ b/src/window.cpp
+@@ -1205,6 +1205,7 @@ bool Window::eventFilter(QObject *watched, QEvent *event)
+                 break;
+ 
+             case Qt::Key_F:
++            case Qt::Key_D:
+                 if (ke->modifiers().testFlag(Qt::ControlModifier)) {
+                     QKeyEvent syn(QEvent::KeyPress,
+                                   Qt::Key_PageDown,
+@@ -1216,6 +1217,7 @@ bool Window::eventFilter(QObject *watched, QEvent *event)
+                 break;
+ 
+             case Qt::Key_B:
++            case Qt::Key_U:
+                 if (ke->modifiers().testFlag(Qt::ControlModifier)) {
+                     QKeyEvent syn(QEvent::KeyPress,
+                                   Qt::Key_PageUp,
+@@ -1226,6 +1228,12 @@ bool Window::eventFilter(QObject *watched, QEvent *event)
+                 }
+                 break;
+ 
++            case Qt::Key_W:
++                if (ke->modifiers().testFlag(Qt::ControlModifier)){
++                    input_line->deleteWordBackwards();
++                }
++                break;
++
+             // Keyboard interaction of lists and edit mode relevant keys
+ 
+             case Qt::Key_Tab:
+-- 
+2.52.0
+
