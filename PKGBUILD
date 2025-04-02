@@ -19,6 +19,7 @@ source=("https://github.com/albertlauncher/albert/releases/download/v${pkgver}/v
 prepare() {
   cd "$srcdir/albert/plugins/python/"
   patch -p1 -i "$srcdir/python-ast-fix.patch"
+  patch --forward --strip=1 --input="${srcdir}/../0001-revert-allow-site_import.patch"
 
   cd "$srcdir/albert/plugins/widgetsboxmodel-qss/"
   patch --forward --strip=1 --input="${srcdir}/../0001-revert-support-rich-text.patch"
