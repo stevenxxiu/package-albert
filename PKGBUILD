@@ -18,6 +18,9 @@ source=("https://github.com/albertlauncher/albert/releases/download/v${pkgver}/v
 prepare() {
   cd "$srcdir/albert/plugins/widgetsboxmodel-qss/"
   patch --forward --strip=1 --input="${srcdir}/../0001-revert-support-rich-text.patch"
+
+  cd "$srcdir/albert/plugins/python/"
+  patch --forward --strip=1 --input="${srcdir}/../0001-revert-allow-site_import.patch"
 }
 
 build() {
