@@ -9,7 +9,7 @@ pkgdesc="A sophisticated standalone keyboard launcher"
 arch=('x86_64')
 url="https://github.com/albertlauncher"
 license=('custom')
-depends=('hicolor-icon-theme' 'qt6-5compat' 'qt6-declarative' 'qt6-scxml' 'qt6-svg')
+depends=('hicolor-icon-theme' 'qt6-5compat' 'qt6-declarative' 'qtkeychain-qt6' 'qt6-scxml' 'qt6-svg')
 makedepends=('cmake' 'git' 'pybind11' 'python' 'qt6-tools')
 optdepends=('libarchive: documentation plugin'
             'python: python extension')

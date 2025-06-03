@@ -13,6 +13,7 @@ pkgbase = albert
 	depends = hicolor-icon-theme
 	depends = qt6-5compat
 	depends = qt6-declarative
+	depends = qtkeychain-qt6
 	depends = qt6-scxml
 	depends = qt6-svg
 	optdepends = libarchive: documentation plugin
