@@ -16,6 +16,9 @@ optdepends=('libarchive: documentation plugin'
 source=("https://github.com/albertlauncher/albert/releases/download/v${pkgver}/v${pkgver}.tar.gz")
 
 prepare() {
+  cd "$srcdir/albert/"
+  patch --forward --strip=1 --input="${srcdir}/../0001-feat-stop-sending-telemetry.patch"
+
   cd "$srcdir/albert/plugins/widgetsboxmodel-qss/"
   patch --forward --strip=1 --input="${srcdir}/../0001-revert-support-rich-text.patch"
   patch --forward --strip=1 --input="${srcdir}/../0002-feat-add-Vim-keybinds-to-go-page-up-down-delete.patch"
