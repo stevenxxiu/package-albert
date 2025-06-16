@@ -17,6 +17,9 @@ source=("https://github.com/albertlauncher/albert/releases/download/v${pkgver}/v
         "python-ast-fix.patch::https://github.com/albertlauncher/albert-plugin-python/commit/53047ecdf8b153d3ea6eba218a7b0e16ec72bd9a.patch")
 
 prepare() {
+  cd "$srcdir/albert/"
+  patch --forward --strip=1 --input="${srcdir}/../0001-feat-stop-sending-telemetry.patch"
+
   cd "$srcdir/albert/plugins/python/"
   patch -p1 -i "$srcdir/python-ast-fix.patch"
   patch --forward --strip=1 --input="${srcdir}/../0001-revert-allow-site_import.patch"
