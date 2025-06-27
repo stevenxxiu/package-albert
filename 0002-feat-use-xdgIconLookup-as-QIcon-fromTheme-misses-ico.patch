@@ -1,0 +1,39 @@
+From 506bb832fd2ebbb16f4ee0a20984289d9254bd05 Mon Sep 17 00:00:00 2001
+From: Steven Xu <stevenxxiu@gmail.com>
+Date: Sat, 28 Jun 2025 03:28:56 +1000
+Subject: [PATCH] feat: use `xdgIconLookup()`, as `QIcon::fromTheme()` misses
+ icons in `/usr/share/pixmaps/`
+
+---
+ src/util/iconprovider.cpp | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/src/util/iconprovider.cpp b/src/util/iconprovider.cpp
+index bdc0fa6f..de6658cb 100644
+--- a/src/util/iconprovider.cpp
++++ b/src/util/iconprovider.cpp
+@@ -148,8 +148,8 @@ QPixmap detail::pixmapFromUrl(const QString &url, const QSize &requestedSize)
+ 
+     else if (url.startsWith(xdg_icon_lookup_scheme))
+ #if defined(Q_OS_UNIX) && !defined(Q_OS_MAC)
+-        // return pixmapFromFilePath(xdgIconLookup(url.mid(xdg_icon_lookup_scheme.size())), requestedSize);
+-        return QIcon::fromTheme(url.mid(xdg_icon_lookup_scheme.size())).pixmap(requestedSize, 1.);
++        return pixmapFromFilePath(xdgIconLookup(url.mid(xdg_icon_lookup_scheme.size())), requestedSize);
++        // return QIcon::fromTheme(url.mid(xdg_icon_lookup_scheme.size())).pixmap(requestedSize, 1.);
+ #else
+         return {};
+ #endif
+@@ -313,8 +313,8 @@ QIcon detail::iconFromUrl(const QString &url)
+ 
+     else if (url.startsWith(xdg_icon_lookup_scheme))
+ #if defined(Q_OS_UNIX) && !defined(Q_OS_MAC)
+-        // return QIcon(xdgIconLookup(url.mid(xdg_icon_lookup_scheme.size())));
+-        return QIcon::fromTheme(url.mid(xdg_icon_lookup_scheme.size()));
++        return QIcon(xdgIconLookup(url.mid(xdg_icon_lookup_scheme.size())));
++        // return QIcon::fromTheme(url.mid(xdg_icon_lookup_scheme.size()));
+ #else
+         return {};
+ #endif
+-- 
+2.50.0
+
