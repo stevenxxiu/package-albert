@@ -18,6 +18,7 @@ source=("https://github.com/albertlauncher/albert/releases/download/v${pkgver}/v
 prepare() {
   cd "$srcdir/albert/"
   patch --forward --strip=1 --input="${srcdir}/../0001-feat-stop-sending-telemetry.patch"
+  patch --forward --strip=1 --input="${srcdir}/../0002-feat-use-xdgIconLookup-as-QIcon-fromTheme-misses-ico.patch"
 
   cd "$srcdir/albert/plugins/widgetsboxmodel-qss/"
   patch --forward --strip=1 --input="${srcdir}/../0001-revert-support-rich-text.patch"
