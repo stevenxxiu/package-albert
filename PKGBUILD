@@ -25,6 +25,7 @@ prepare() {
 
   cd "$srcdir/albert/plugins/python/"
   patch --forward --strip=1 --input="${srcdir}/../0001-revert-allow-site_import.patch"
+  patch --forward --strip=1 --input="${srcdir}/../0002-fix-Python-AST-API-dropped-attr-Str.patch"
 }
 
 build() {
