@@ -9,13 +9,13 @@ pkgdesc="A sophisticated standalone keyboard launcher"
 arch=('x86_64')
 url="https://github.com/albertlauncher"
 license=('custom')
-depends=('hicolor-icon-theme' 'qcoro' 'qt6-5compat' 'qt6-declarative' 'qt6-scxml' 'qt6-shadertools' 'qt6-svg' 'qtkeychain-qt6')
-makedepends=('cmake' 'git' 'libqalculate' 'pybind11' 'python' 'qt6-tools')
+depends=('hicolor-icon-theme' 'qt6-scxml' 'qt6-svg')
+makedepends=('cmake' 'git' 'libqalculate' 'pybind11' 'python' 'qcoro' 'qtkeychain-qt6' 'qt6-tools')
 optdepends=('libarchive: documentation plugin'
             'libqalculate: calculator plugin'
             'python: python extension')
-	    source=("https://github.com/albertlauncher/albert/releases/download/v${pkgver}/v${pkgver}.tar.gz")
-
+source=("https://github.com/albertlauncher/albert/releases/download/v${pkgver}/v${pkgver}.tar.gz")
+sha512sums=('50804ce4e7a99f382a188ec43654cc93dbb25b35600793ac617842cf8e8af3b54689928d69fb1d43d4952f264e2ae6a45522c935f76f548aaafb25f3e620d6c1')
 
 build() {
   mkdir -p build
@@ -65,5 +65,3 @@ package() {
   make DESTDIR="$pkgdir" install
   install -Dm644 "$srcdir/$pkgname/LICENSE.md" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
-
-sha512sums=('50804ce4e7a99f382a188ec43654cc93dbb25b35600793ac617842cf8e8af3b54689928d69fb1d43d4952f264e2ae6a45522c935f76f548aaafb25f3e620d6c1')
