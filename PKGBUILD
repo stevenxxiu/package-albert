@@ -3,29 +3,25 @@
 # Contributor: Manuel Schneider  <manuelschneid3r at googles mail>
 
 pkgname=albert
-pkgver=33.0.1
-pkgrel=2
+pkgver=34.0.1
+pkgrel=1
 pkgdesc="A sophisticated standalone keyboard launcher"
 arch=('x86_64')
 url="https://github.com/albertlauncher"
 license=('custom')
-depends=('hicolor-icon-theme' 'qt6-5compat' 'qt6-declarative' 'qt6-scxml' 'qt6-svg' 'qtkeychain-qt6')
-makedepends=('cmake' 'git' 'pybind11' 'python' 'qt6-tools')
+depends=('hicolor-icon-theme' 'qt6-scxml' 'qt6-svg' 'qtkeychain-qt6')
+makedepends=('cmake' 'git' 'pybind11' 'python' 'qcoro' 'qt6-tools')
 optdepends=('libarchive: documentation plugin'
             'python: python extension')
-source=("https://github.com/albertlauncher/albert/releases/download/v${pkgver}/v${pkgver}.tar.gz"
-        "python-ast-fix.patch::https://github.com/albertlauncher/albert-plugin-python/commit/53047ecdf8b153d3ea6eba218a7b0e16ec72bd9a.patch")
+source=("https://github.com/albertlauncher/albert/releases/download/v${pkgver}/v${pkgver}.tar.gz")
+sha512sums=('50804ce4e7a99f382a188ec43654cc93dbb25b35600793ac617842cf8e8af3b54689928d69fb1d43d4952f264e2ae6a45522c935f76f548aaafb25f3e620d6c1')
 
 prepare() {
-  cd "$srcdir/albert/"
-  patch --forward --strip=1 --input="${srcdir}/../0001-feat-stop-sending-telemetry.patch"
-
   cd "$srcdir/albert/plugins/python/"
-  patch -p1 -i "$srcdir/python-ast-fix.patch"
   patch --forward --strip=1 --input="${srcdir}/../0001-revert-allow-site_import.patch"
 
-  cd "$srcdir/albert/plugins/widgetsboxmodel-qss/"
-  patch --forward --strip=1 --input="${srcdir}/../0001-revert-support-rich-text.patch"
+  cd "$srcdir/albert/plugins/widgetsboxmodel/"
+  patch --forward --strip=1 --input="${srcdir}/../0001-feat-support-rich-text.patch"
   patch --forward --strip=1 --input="${srcdir}/../0002-feat-add-Vim-keybinds-to-go-page-up-down-delete.patch"
 }
 
@@ -77,6 +73,3 @@ package() {
   make DESTDIR="$pkgdir" install
   install -Dm644 "$srcdir/$pkgname/LICENSE.md" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
-
-sha512sums=('1463684cf6b020f7f161819742da4f27c37fb0d636b6b4676adac477a7d20845cd092d1adc92fb624ac09ce5f7dd1638b027da5b5ce61995aa2f314bc7e3c2f3'
-            'd507b6cc28d482dab1f3c56409d87c727bd044217b19f6c48ccbcdd0cc55c0f665c4b9379446c51bd014d6e3ef2fedb6e57f247fbd64e53ade9cb1c29ac13464')
