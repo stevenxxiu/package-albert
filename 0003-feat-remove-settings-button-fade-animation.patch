@@ -1,0 +1,38 @@
+From 767ce389078f542ea2cbe9ea95086d1e10c27058 Mon Sep 17 00:00:00 2001
+From: Steven Xu <stevenxxiu@gmail.com>
+Date: Wed, 21 Jan 2026 17:23:42 +1100
+Subject: [PATCH 3/3] feat: remove settings button fade animation
+
+---
+ src/window.cpp | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/src/window.cpp b/src/window.cpp
+index 687711b..61d0836 100644
+--- a/src/window.cpp
++++ b/src/window.cpp
+@@ -47,9 +47,9 @@ static const struct {
+ 
+     const double    settings_button_rps_idle = 0.2;
+     const double    settings_button_rps_busy = 0.5;
+-    const unsigned  settings_button_rps_animation_duration = 3000;
+-    const unsigned  settings_button_fade_animation_duration = 500;
+-    const unsigned  settings_button_highlight_animation_duration = 1000;
++    const unsigned  settings_button_rps_animation_duration = 0;
++    const unsigned  settings_button_fade_animation_duration = 0;
++    const unsigned  settings_button_highlight_animation_duration = 0;
+ 
+     const bool      always_on_top                               = true;
+     const bool      centered                                    = true;
+@@ -752,7 +752,7 @@ void Window::initializeStatemachine()
+         color_animation_ = make_unique<QPropertyAnimation>(settings_button, "color");
+         color_animation_->setEndValue(c);
+         color_animation_->setEasingCurve(QEasingCurve::OutQuad);
+-        color_animation_->setDuration(500);
++        color_animation_->setDuration(0);
+         connect(color_animation_.get(), &QPropertyAnimation::finished,
+                 settings_button, &SettingsButton::hide);
+         color_animation_->start();
+-- 
+2.52.0
+

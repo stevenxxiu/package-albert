@@ -23,6 +23,7 @@ prepare() {
   cd "$srcdir/albert/plugins/widgetsboxmodel/"
   patch --forward --strip=1 --input="${srcdir}/../0001-feat-support-rich-text.patch"
   patch --forward --strip=1 --input="${srcdir}/../0002-feat-add-Vim-keybinds-to-go-page-up-down-delete.patch"
+  patch --forward --strip=1 --input="${srcdir}/../0003-feat-remove-settings-button-fade-animation.patch"
 }
 
 build() {
